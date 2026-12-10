@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: hotstar-india-egress
+    env: docker
+    plan: starter
+    region: singapore
+    envVars:
+      - key: WG_CONF_B64
+        sync: false
+      - key: PROXY_USER
+        sync: false
+      - key: PROXY_PASS
+        sync: false
