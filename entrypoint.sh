@@ -9,5 +9,7 @@ BindAddress = 127.0.0.1:1080
 CONF
 wireproxy -c /tmp/wg.conf &
 sleep 5
-# Authenticated HTTP proxy on Render $PORT, chained via WireGuard SOCKS5 (India egress)
-exec gost -L "http://${PROXY_USER}:${PROXY_PASS}@:${PORT:-10000}" -F "socks5://127.0.0.1:1080"
+# Authenticated WebSocket proxy on Render $PORT (Cloudflare in front of
+# Render blocks HTTP CONNECT / absolute-form proxying; WS passes).
+# Chained via WireGuard SOCKS5 (India egress).
+exec gost -L "ws://${PROXY_USER}:${PROXY_PASS}@:${PORT:-10000}?path=/ws" -F "socks5://127.0.0.1:1080"
