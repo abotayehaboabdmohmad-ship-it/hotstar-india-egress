@@ -18,6 +18,27 @@ country_direct() {
 
 echo "tun device: $(ls /dev/net/tun 2>/dev/null || echo MISSING)"
 
+# --- Route 0: free Indian upstream proxies (GEO CHECK ONLY) ---
+# UPSTREAM_PROXIES=comma list scheme://host:port. Render can dial any
+# TCP port (sandbox cannot). First upstream whose https exit country
+# is IN wins. WARNING: free proxies are untrusted - never send session
+# cookies / QR activation through this route.
+if [ -n "${UPSTREAM_PROXIES:-}" ]; then
+  OLDIFS=$IFS; IFS=','
+  for UP in $UPSTREAM_PROXIES; do
+    IFS=$OLDIFS
+    C=$(curl -s -m 12 --proxy-insecure -x "$UP" https://api.country.is/ 2>/dev/null \
+        | sed -n 's/.*"country":"\([A-Z]*\)".*/\1/p')
+    echo "upstream $UP egress country: ${C:-none}"
+    if [ "$C" = "IN" ]; then
+      echo "ROUTE=free-india-upstream (geo-check only, untrusted)"
+      exec gost -L "ws://${PROXY_USER}:${PROXY_PASS}@:${PORT:-10000}?path=/ws" -F "$UP"
+    fi
+    IFS=','
+  done
+  IFS=$OLDIFS
+fi
+
 # --- Route 1: WireGuard ---
 if [ -n "${WG_CONF_B64:-}" ]; then
   echo "$WG_CONF_B64" | base64 -d | grep -vE '^(Cookies|DNS) *=' > /tmp/wg.conf
