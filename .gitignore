@@ -1,0 +1,3 @@
+wg_conf_b64.txt
+*.conf
+.env
