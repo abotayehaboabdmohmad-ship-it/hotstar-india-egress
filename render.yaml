@@ -11,3 +11,7 @@ services:
         sync: false
       - key: PROXY_PASS
         sync: false
+      - key: OVPN_USER
+        sync: false
+      - key: OVPN_PASS
+        sync: false
